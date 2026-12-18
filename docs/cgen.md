@@ -107,4 +107,6 @@ with a logging host, a player storing SID registers through `STA $D400,Y` with `
 a raster poll whose reads stay in order while an unused `$D418` read is dropped, indexed
 stores whose throw-away read of `$D419` is dropped and of `$DC0D` and `$D71B` kept, a trap, the song stub; the `.c` across two data sets and two origins; the CLI; and with Docker,
 llvm-mos PRGs run on `flat_mpu`: the player's SID writes match the original's, and a trap
-jams inside `trap` with `cgen_trap` holding a trap key.
+jams inside `trap` with `cgen_trap` holding a trap key. The two llvm-mos tests skip without Docker and the
+`ghcr.io/anarkiwi/docker-mos-llvm-sdk` image, as inside the CI test container; run
+`pytest tests/test_cgen.py` on a host with Docker to include them.
