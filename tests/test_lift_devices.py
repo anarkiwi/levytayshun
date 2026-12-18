@@ -1,4 +1,4 @@
-"""vagrant_moses.lift.devices, the C64's deity-informant device model: every read the emulated
+"""levytayshun.devices, the C64's deity-informant device model: every read the emulated
 machine makes lies in the model's set for the state the program's writes leave."""
 
 import random
@@ -13,8 +13,8 @@ from deity_informant import devices as D  # noqa: E402
 from deity_informant.smc.asm import assemble  # noqa: E402
 
 from vagrant_moses import machine as vm  # noqa: E402
-from vagrant_moses.lift import devices as C  # noqa: E402
-from vagrant_moses.lift import host as c64  # noqa: E402
+from levytayshun import devices as C  # noqa: E402
+from levytayshun import host as c64  # noqa: E402
 
 needs_machine = pytest.mark.skipif(not vm.NATIVE, reason="needs the native machine")
 

@@ -1,4 +1,4 @@
-"""vagrant_moses.lift.frames: interrupt frames recorded on the machine, lifted and checked."""
+"""levytayshun.frames: interrupt frames recorded on the machine, lifted and checked."""
 
 import sys
 from pathlib import Path
@@ -13,9 +13,9 @@ pytest.importorskip("pebble")
 from deity_informant import NATIVE, wholeprog  # noqa: E402
 from pypsid import write_psid  # noqa: E402
 
-from vagrant_moses.lift import frames  # noqa: E402
-from vagrant_moses.lift import host as c64  # noqa: E402
-from vagrant_moses.lift.oracle import core  # noqa: E402
+from levytayshun import frames  # noqa: E402
+from levytayshun import host as c64  # noqa: E402
+from levytayshun.oracle import core  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
 import tunes  # noqa: E402

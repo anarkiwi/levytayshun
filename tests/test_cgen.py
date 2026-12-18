@@ -1,4 +1,4 @@
-"""vagrant_moses.cgen: the C64 I/O model, translate_c64 under gcc and llvm-mos, the CLI."""
+"""levytayshun.cgen: the C64 I/O model, translate_c64 under gcc and llvm-mos, the CLI."""
 
 from __future__ import annotations
 
@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from vagrant_moses import cgen
+from levytayshun import cgen
 from vagrant_moses import memmap as mm
 from vagrant_moses.c64 import poweron_ram
 
@@ -25,7 +25,7 @@ needs_cgen = pytest.mark.skipif(
     or mlir.runner(build=False) is None
     or not shutil.which("clang-format")
     or not shutil.which("gcc"),
-    reason="needs the cgen extra, mlir-opt (or its Docker image), clang-format and gcc",
+    reason="needs mlir-opt (or its Docker image), clang-format and gcc",
 )
 OUT = Path(__file__).resolve().parents[1] / "out" / "test_cgen"
 MOS = "ghcr.io/anarkiwi/docker-mos-llvm-sdk:v23.4.0"
@@ -212,24 +212,6 @@ def test_volatile_window():
     """The whole I/O page is volatile."""
     assert mm.VOLATILE == ((0xD000, 0xE000),)
     assert not hasattr(cgen, "VOLATILE")
-
-
-@pytest.mark.parametrize(
-    "addr,reg",
-    [
-        (0xD3D2, 0xD012),
-        (0xD07F, 0xD03F),
-        (0xD43B, 0xD41B),
-        (0xD7FC, 0xD41C),
-        (0xDCFD, 0xDC0D),
-        (0xDD31, 0xDD01),
-        (0xD9AB, 0xD9AB),
-        (0xDF00, 0xDF00),
-    ],
-)
-def test_io_register(addr, reg):
-    """Mirrors decode to the chip's unmirrored register."""
-    assert mm.io_register(addr) == reg
 
 
 #: Per chip, ``(mirror base, stride, last address, offsets whose read changes state)``.

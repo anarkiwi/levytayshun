@@ -24,7 +24,7 @@ from pathlib import Path  # noqa: E402
 from deity_informant import wholeprog  # noqa: E402
 
 from vagrant_moses.c64 import psid_iomap  # noqa: E402
-from vagrant_moses.lift import host as c64  # noqa: E402
+from levytayshun import host as c64  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import tunes  # noqa: E402 pylint: disable=wrong-import-order

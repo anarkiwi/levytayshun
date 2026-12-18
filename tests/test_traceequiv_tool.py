@@ -13,7 +13,7 @@ pytest.importorskip("pebble")
 from deity_informant import NATIVE  # noqa: E402
 from sidfix import BANKED, BUSY, sid  # noqa: E402
 
-from vagrant_moses.lift import host as c64  # noqa: E402
+from levytayshun import host as c64  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
 import traceequiv  # noqa: E402

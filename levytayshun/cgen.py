@@ -1,7 +1,6 @@
 """C64 machine code as C: deity-informant's static lift with the C64 devices and host.
 
-``python -m vagrant_moses.cgen IMAGE --load ADDR --init PC --play PC -o OUT.c``; needs
-the ``cgen`` extra (``docs/cgen.md``).
+``levytayshun-cgen IMAGE --load ADDR --init PC --play PC -o OUT.c`` (``docs/cgen.md``).
 """
 
 from __future__ import annotations
@@ -11,8 +10,8 @@ import sys
 import time
 from pathlib import Path
 
-from . import memmap as mm
-from .c64 import poweron_ram
+from vagrant_moses import memmap as mm
+from vagrant_moses.c64 import poweron_ram
 
 #: Unmirrored registers whose read changes device state: the VIC-II collision registers
 #: (cleared, with their IRQ sources), each CIA's ICR (flags cleared, IRQ released) and TOD
@@ -103,12 +102,12 @@ def translate_c64(  # pylint: disable=too-many-arguments
     (``[lo, hi)``): ``init`` gets the song in ``song_reg``, ``play`` ``A = 0``; the I/O
     model is :data:`vagrant_moses.memmap.VOLATILE` and :data:`SENSITIVE` and the ``.c`` ends with :data:`HOST`;
     the host links :data:`TRAP` beside it; device reads come from
-    :data:`vagrant_moses.lift.devices.MODEL`.
+    :data:`levytayshun.devices.MODEL`.
     """
     # pylint: disable-next=import-outside-toplevel
     from deity_informant import cgen
 
-    from .lift.devices import MODEL  # pylint: disable=import-outside-toplevel
+    from .devices import MODEL  # pylint: disable=import-outside-toplevel
 
     image = bytearray(image)
     entries = [
@@ -134,9 +133,7 @@ def _int(text):
 
 def main(argv=None):
     """Translate a raw C64 program image's init and play routines to C."""
-    ap = argparse.ArgumentParser(
-        prog="python -m vagrant_moses.cgen", description=main.__doc__
-    )
+    ap = argparse.ArgumentParser(prog="levytayshun-cgen", description=main.__doc__)
     ap.add_argument("image", help="raw program bytes, loaded over the power-on RAM")
     ap.add_argument("--load", type=_int, required=True, help="load address")
     ap.add_argument("--init", type=_int, required=True, help="init PC")

@@ -13,8 +13,8 @@ import numpy as np
 from pysidtracker.registers import sid_model_for_flags
 from tqdm import tqdm
 
-from vagrant_moses.lift import frames
-from vagrant_moses.lift import host as c64
+from levytayshun import frames
+from levytayshun import host as c64
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import tunes  # noqa: E402 pylint: disable=wrong-import-position,wrong-import-order

@@ -2,7 +2,7 @@
 
 ``python tools/cgendump.py OUT_DIR``: each program of ``tests/test_cgen.py`` (the player with
 each note table, the polling, jump-table and X-song programs) through
-:func:`vagrant_moses.cgen.translate_c64` as ``NAME.c`` and ``NAME.h``; ``diff -r`` two runs.
+:func:`levytayshun.cgen.translate_c64` as ``NAME.c`` and ``NAME.h``; ``diff -r`` two runs.
 """
 
 from __future__ import annotations

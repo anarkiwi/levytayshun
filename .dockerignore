@@ -1,0 +1,6 @@
+.git
+.venv
+.claude
+out
+**/__pycache__
+*.egg-info

@@ -1,7 +1,7 @@
 """Regenerate the C64's SMC witness corpus and expectation table.
 
 ``python tools/smcgen.py [--fuzz N] [--seed S] [--out-dir tests/data]`` writes
-``smc_c64_corpus.json`` and ``smc_c64_expect.json`` (:mod:`vagrant_moses.lift.scenarios`);
+``smc_c64_corpus.json`` and ``smc_c64_expect.json`` (:mod:`levytayshun.scenarios`);
 deterministic, progress-reported, and refused without the native machine.
 """
 
@@ -12,7 +12,7 @@ import json
 import sys
 from pathlib import Path
 
-from vagrant_moses.lift import oracle, scenarios
+from levytayshun import oracle, scenarios
 
 DATA = Path(__file__).resolve().parent.parent / "tests" / "data"
 CORPUS, EXPECT = "smc_c64_corpus.json", "smc_c64_expect.json"

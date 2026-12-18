@@ -11,7 +11,7 @@ from functools import lru_cache
 
 from deity_informant.smc.machines import ANY, CPU_ROLES, Machine
 
-from .. import memmap as mm
+from vagrant_moses import memmap as mm
 
 __all__ = ["C64", "view", "WINDOWS", "ROLES"]
 

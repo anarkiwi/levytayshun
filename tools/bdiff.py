@@ -17,7 +17,7 @@ from pysidtracker.registers import sid_model_for_flags
 from tqdm import tqdm
 
 from vagrant_moses.c64 import psid_iomap
-from vagrant_moses.lift import host as c64
+from levytayshun import host as c64
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import tunes  # noqa: E402 pylint: disable=wrong-import-position,wrong-import-order
@@ -28,7 +28,7 @@ MC = 2_000_000
 
 def session(data, song, calls, host=None):
     """A banked machine run of ``song`` of the SID file ``data`` over ``calls`` play calls on
-    ``host`` (a ``vagrant_moses.lift.host._Host`` class): ``{"img", "play", "ports", "inits", "records",
+    ``host`` (a ``levytayshun.host._Host`` class): ``{"img", "play", "ports", "inits", "records",
     "prog", "host"}``."""
     _, img, init, play, _ = tunes.sidfile(data)
     hdr = tunes.song_row(data, song)

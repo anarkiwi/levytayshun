@@ -26,9 +26,9 @@ from pysidtracker.poweron import ram_pattern
 from tqdm import tqdm
 
 from vagrant_moses import memmap as mm
-from vagrant_moses.lift import host
-from vagrant_moses.lift.machine import view
-from vagrant_moses.lift.oracle import _ENTRY, MachineOracle, _frames, _Mem
+from levytayshun import host
+from levytayshun.machine import view
+from levytayshun.oracle import ENTRY_KIND, MachineOracle, Mem, entry_frames
 from vagrant_moses.smc import Scan, trace_table
 
 HVSC = "/scratch/datasets/hvsc/C64Music"
@@ -112,7 +112,7 @@ def pool_rows(fn, jobs, workers, timeout, desc, failed, out=None):
 
 @lru_cache(maxsize=1)
 def bank():
-    """The ROM-less C64 bank map (:func:`vagrant_moses.lift.host.bank_map`)."""
+    """The ROM-less C64 bank map (:func:`levytayshun.host.bank_map`)."""
     return host.bank_map()
 
 
@@ -120,7 +120,7 @@ _real_roms = lru_cache(maxsize=1)(host.real_roms)
 
 
 def irq_boot(row, data):
-    """The :class:`~vagrant_moses.lift.host.Boot` of an interrupt-driven song of the file
+    """The :class:`~levytayshun.host.Boot` of an interrupt-driven song of the file
     ``data`` (an RSID, on the real ROMs, or a PSID without a play address)."""
     kind = "BASIC" if row["kind"] == "RSID" and row["flags"] & 2 else row["kind"]
     roms = _real_roms() if row["kind"] == "RSID" else None
@@ -153,12 +153,12 @@ class IrqScan(MachineOracle):
         self.cpf, self.t0 = mm.video(ntsc).cycles_per_frame, None
         self.sc = Scan(self.rec, trace_table(), self.sentinel) if self.native else None
 
-    def _frames_phase(self, index_frames):
+    def frames_phase(self, index_frames):
         if self.native:
             self.m.clear_events()  # pylint: disable=no-member
             self.sc.start(self.cpf)
             self.counting = True
-        super()._frames_phase(index_frames)
+        super().frames_phase(index_frames)
 
     def _window(self):
         if self.native:
@@ -177,7 +177,7 @@ class IrqScan(MachineOracle):
 
     @staticmethod
     def _entries(events):
-        return sum(_ENTRY.get(n) in ("irq", "nmi") for _, n in events)
+        return sum(ENTRY_KIND.get(n) in ("irq", "nmi") for _, n in events)
 
     def _decode(self, mc):
         r, ram, events = mc.mpu, self.ram, mc.events
@@ -186,7 +186,7 @@ class IrqScan(MachineOracle):
         ctx = self.ctx
         while ctx and r.sp > ctx[-1][1]:
             ctx.pop()
-        for kind, fsp in _frames([n for _, n in events], r.sp):
+        for kind, fsp in entry_frames([n for _, n in events], r.sp):
             ctx.append(
                 (kind if kind in ("irq", "nmi") else ctx[-1][0] if ctx else "main", fsp)
             )
@@ -206,7 +206,7 @@ class IrqScan(MachineOracle):
             return
         pc, bits = r.pc, mc.bits
         fetched = [self._read(bits, (pc + k) & 0xFFFF)[0] for k in range(3)]
-        mem = _Mem(pc, fetched, ram)
+        mem = Mem(pc, fetched, ram)
         w = writer_of(fetched[0])
         store = w is not None and w[0] == "cpu"
         writes = expected_writes(mem, pc, r.x, r.y, r.sp, r.a) if store else set()

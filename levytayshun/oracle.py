@@ -17,12 +17,12 @@ from deity_informant.smc.classify import Classifier, expected_writes, insn_reads
 from deity_informant.smc.oracle import Run, writer_of
 from deity_informant.smc.space import Cell
 
-from .. import machine as vm
-from .. import memmap as mm
-from ..bus import port_read
-from ..roms import rom_less
-from ..smc import AVAILABLE as SMC_NATIVE
-from ..smc import CALLS, Calls, Recorder
+from vagrant_moses import machine as vm
+from vagrant_moses import memmap as mm
+from vagrant_moses.bus import port_read
+from vagrant_moses.roms import rom_less
+from vagrant_moses.smc import AVAILABLE as SMC_NATIVE
+from vagrant_moses.smc import CALLS, Calls, Recorder
 from .machine import C64, view
 
 __all__ = [
@@ -41,7 +41,7 @@ SENTINEL = 0xCFF0
 WINDOW = 1 << 22
 #: A host I/O access in :meth:`MachineOracle.run`: a read; a write of the value last read.
 READ, READ_BACK = None, -1
-_ENTRY = {
+ENTRY_KIND = {
     "nmi_entry": "nmi",
     "video_irq_entry": "irq",
     "cia_irq_entry": "irq",
@@ -151,17 +151,17 @@ def weak(method):
     return call
 
 
-def _frames(events, sp):
+def entry_frames(events, sp):
     """``(kind, frame_sp)`` per interrupt entry since the last decode, oldest first.
 
     Back-to-back entries stack their 3-byte frames, so the earlier one sits higher.
     """
-    kinds = [_ENTRY[n] for n in events if n in _ENTRY]
+    kinds = [ENTRY_KIND[n] for n in events if n in ENTRY_KIND]
     n = len(kinds)
     return [(k, (sp + 3 * (n - 1 - i)) & 0xFF) for i, k in enumerate(kinds)]
 
 
-class _Mem:
+class Mem:
     """Memory as an instruction saw it: its own fetched bytes, RAM for the rest."""
 
     __slots__ = ("pc", "fetched", "ram")
@@ -293,9 +293,9 @@ class MachineOracle:
         """Attribute the previous instruction's writes, entry pushes and DMA by address form."""
         ram, shadow = self.ram, self.shadow
         pc, fetched, x, y, psp, bits, acc = self.prev
-        mem = _Mem(pc, fetched, shadow)
+        mem = Mem(pc, fetched, shadow)
         writes = {a: None for a in expected_writes(mem, pc, x, y, psp, acc)}
-        for kind, fsp in _frames(events, sp):
+        for kind, fsp in entry_frames(events, sp):
             writes.update({0x100 | ((fsp + k) & 0xFF): _PUSH[kind] for k in (1, 2, 3)})
         for lo, hi in self.dma:
             writes.update(dict.fromkeys(range(lo, hi), "reu_dma"))
@@ -343,7 +343,7 @@ class MachineOracle:
         stack = self.stack
         while stack and sp > stack[-1][1]:
             stack.pop()
-        for kind, fsp in _frames(events, sp):
+        for kind, fsp in entry_frames(events, sp):
             ctx = (
                 kind if kind in ("irq", "nmi") else (stack[-1][0] if stack else "main")
             )
@@ -354,7 +354,7 @@ class MachineOracle:
                 cls.fetch(a, v, "hw_vector", pc, fv)
         cls.ctx = stack[-1][0] if stack else "main"
         fetched = [self._read(bits, (pc + k) & 0xFFFF)[0] for k in range(3)]
-        mem = _Mem(pc, fetched, self.ram)
+        mem = Mem(pc, fetched, self.ram)
         from_rom = view(bits, pc) == "rom"
         for addr, role in insn_reads(mem, pc, x, sp):
             v, fv = (fetched[(addr - pc) & 0xFFFF], view(bits, addr)) if role in (
@@ -477,7 +477,7 @@ class MachineOracle:
         else:
             self._run(limit)
         if self.irq_driven:
-            self._frames_phase(index_frames)
+            self.frames_phase(index_frames)
             m.stop = False
             self._run(m.cycle + frame_cycles)
         if self.native:
@@ -534,7 +534,7 @@ class MachineOracle:
         self.calls = Calls(self.rec, packed.astype(np.uint8).tobytes(), self.sentinel, self.ports,
                            self.call_cycles, [t for _, t in runs])  # fmt: skip
 
-    def _frames_phase(self, index_frames):
+    def frames_phase(self, index_frames):
         """Calls start (if init did not) and the per-call budget ends: interrupts drive play."""
         self.call_cycles = 0
         if self.native:

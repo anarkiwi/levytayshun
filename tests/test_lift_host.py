@@ -1,4 +1,4 @@
-"""vagrant_moses.lift.host: the bank map, and facts and records from the native machine."""
+"""levytayshun.host: the bank map, and facts and records from the native machine."""
 
 import gc
 import hashlib
@@ -18,9 +18,9 @@ from vagrant_moses import machine as vm  # noqa: E402
 from vagrant_moses import memmap as mm  # noqa: E402
 from vagrant_moses.bus import port_read  # noqa: E402
 from vagrant_moses.c64 import poweron_ram, psid_iomap  # noqa: E402
-from vagrant_moses.lift import host as c64  # noqa: E402
-from vagrant_moses.lift import oracle as machine  # noqa: E402
-from vagrant_moses.lift.oracle import CALLS, MachineOracle, Queue, core  # noqa: E402
+from levytayshun import host as c64  # noqa: E402
+from levytayshun import oracle as machine  # noqa: E402
+from levytayshun.oracle import CALLS, MachineOracle, Queue, core  # noqa: E402
 from vagrant_moses.roms import ROMS, rom_less  # noqa: E402
 
 from asm import basic  # noqa: E402 pylint: disable=wrong-import-order

@@ -13,8 +13,8 @@ from deity_informant.smc.oracle import Run  # noqa: E402
 from deity_informant.smc.space import Cell  # noqa: E402
 from pypsid import write_psid  # noqa: E402
 
-from vagrant_moses.lift import oracle as machine  # noqa: E402
-from vagrant_moses.lift.oracle import MachineOracle, native_cells  # noqa: E402
+from levytayshun import oracle as machine  # noqa: E402
+from levytayshun.oracle import MachineOracle, native_cells  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
 import smcequiv  # noqa: E402

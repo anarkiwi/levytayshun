@@ -13,7 +13,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 from deity_informant import NATIVE, wholeprog  # noqa: E402
 from sidfix import sid  # noqa: E402
 
-from vagrant_moses.lift import host as c64  # noqa: E402
+from levytayshun import host as c64  # noqa: E402
 
 import bdiff  # noqa: E402 pylint: disable=wrong-import-order
 import mtrace  # noqa: E402

@@ -11,7 +11,7 @@ from dataclasses import dataclass, field
 
 from deity_informant.smc.asm import assemble
 
-from ..c64 import poweron_ram
+from vagrant_moses.c64 import poweron_ram
 from .oracle import MachineOracle
 
 __all__ = ["MachineWitness", "witnesses"]

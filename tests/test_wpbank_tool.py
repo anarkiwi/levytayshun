@@ -16,8 +16,8 @@ import wpbank  # noqa: E402
 
 from deity_informant import NATIVE  # noqa: E402
 
-from vagrant_moses.lift import host as c64  # noqa: E402
-from vagrant_moses.lift.oracle import core  # noqa: E402
+from levytayshun import host as c64  # noqa: E402
+from levytayshun.oracle import core  # noqa: E402
 
 BANKED = NATIVE and core()
 

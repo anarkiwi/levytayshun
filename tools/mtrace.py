@@ -15,7 +15,7 @@ from deity_informant import wholeprog
 from dejennings import insn_text
 from pysidtracker.pathfuzz import first_true
 
-from vagrant_moses.lift import host as c64
+from levytayshun import host as c64
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 # pylint: disable=wrong-import-position
@@ -24,7 +24,7 @@ import tunes  # noqa: E402 pylint: disable=wrong-import-order
 
 
 def stepper(call):
-    """A ``vagrant_moses.lift.host._Host`` class (Python backend) keeping ``steps``, per instruction of
+    """A ``levytayshun.host._Host`` class (Python backend) keeping ``steps``, per instruction of
     play call ``call``: ``(pc, a, x, y, sp, p, cycle, bits)``."""
 
     class Steps(c64._Host):  # pylint: disable=protected-access

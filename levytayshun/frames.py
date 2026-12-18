@@ -28,7 +28,7 @@ class FrameHost(
     """A machine run of an interrupt-driven song's frames (:meth:`drive_frames`).
 
     One record per frame in :attr:`stream`, their entry states and the interrupts entered
-    inside them kept beside it window by window in two :class:`~vagrant_moses.lift.host.Spill`
+    inside them kept beside it window by window in two :class:`~levytayshun.host.Spill`
     (:meth:`chunks`): memory is bounded however many frames run. :attr:`frames` and
     :attr:`inner` materialize them whole, for diagnosis; :attr:`image` is the RAM at the first
     entry, :attr:`foreign` the kinds entered outside any frame, :attr:`stop` why the run stopped.
@@ -48,7 +48,7 @@ class FrameHost(
         self.entry_log, self.nested_log = c64.Spill(spill), c64.Spill(spill)
 
     def drive_frames(self, boot, frames, max_cycles=2_000_000):
-        """Run ``boot`` (:class:`~vagrant_moses.lift.host.Boot`), then ``frames`` video frames.
+        """Run ``boot`` (:class:`~levytayshun.host.Boot`), then ``frames`` video frames.
 
         A frame may run ``max_cycles`` cycles and half as many instructions (an instruction takes
         two cycles at least), the run ``frames`` times as many; at a limit the run stops,
@@ -72,8 +72,8 @@ class FrameHost(
         self.take_entries(*self.fr.entries())
         return self
 
-    def _frames_phase(self, index_frames):
-        super()._frames_phase(index_frames)
+    def frames_phase(self, index_frames):
+        super().frames_phase(index_frames)
         self.m.clear_events()  # pylint: disable=no-member
         self.fr = c64.Frames(self.rec, self.sentinel, self.budget)
 
@@ -94,7 +94,7 @@ class FrameHost(
 
     def chunks(self):
         """``(first, records, entries, events)`` of each window of frames: its first frame's index,
-        its :class:`~vagrant_moses.lift.host.CallRecords`, their :data:`ENTRY` rows and the
+        its :class:`~levytayshun.host.CallRecords`, their :data:`ENTRY` rows and the
         :data:`EVENT` rows of the interrupts inside them, ``record`` counted from the window.
         """
         n = 0
@@ -210,7 +210,7 @@ def check(prog, host, max_cycles=2_000_000):
     """Check ``prog`` against ``host``'s frames natively, interrupts at the machine's boundaries.
 
     ``[frame, *mismatch]`` of the first frame it differs from (``boundary``: an interrupt not at
-    the machine's boundary), or None, as :func:`~vagrant_moses.lift.host.check`.
+    the machine's boundary), or None, as :func:`~levytayshun.host.check`.
     """
     mem, reg = bytearray(host.image), [0] * 16
     for n, r, ent, ev in host.chunks():

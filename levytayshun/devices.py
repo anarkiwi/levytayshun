@@ -18,8 +18,8 @@ from deity_informant.devices import (
     write_only,
 )
 
-from .. import memmap as mm
-from .. import regnames
+from vagrant_moses import memmap as mm
+from vagrant_moses import regnames
 
 __all__ = ["MODEL", "named", "VIC", "SID", "CIA1", "CIA2", "COLOUR", "osc3"]
 

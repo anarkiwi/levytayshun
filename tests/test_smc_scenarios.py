@@ -19,9 +19,9 @@ from deity_informant.smc.expect import (  # noqa: E402
     lift_reason,
 )
 
-from vagrant_moses.lift import oracle, scenarios  # noqa: E402
-from vagrant_moses.lift.machine import C64, view  # noqa: E402
-from vagrant_moses.lift.witnesses import witnesses  # noqa: E402
+from levytayshun import oracle, scenarios  # noqa: E402
+from levytayshun.machine import C64, view  # noqa: E402
+from levytayshun.witnesses import witnesses  # noqa: E402
 
 TOOLS = Path(__file__).resolve().parent.parent / "tools"
 sys.path.insert(0, str(TOOLS))
@@ -173,15 +173,13 @@ def test_view_banking():
 def test_machine_mem_overlay_and_core_lookup():
     ram = bytearray(0x10000)
     ram[0x2000] = 0x11
-    mem = oracle._Mem(
-        0x1000, [0xA9, 0x42, 0xEA], ram
-    )  # pylint: disable=protected-access
+    mem = oracle.Mem(0x1000, [0xA9, 0x42, 0xEA], ram)
     assert mem[0x1000] == 0xA9 and mem[0x1001] == 0x42 and mem[0x2000] == 0x11
     assert isinstance(oracle.core(), bool)
 
 
 def test_back_to_back_interrupt_frames_stack():
-    frames = oracle._frames  # pylint: disable=protected-access
+    frames = oracle.entry_frames
     assert frames(["cia_irq", "cia_irq_entry", "nmi_entry"], 0xF0) == [
         ("irq", 0xF3),
         ("nmi", 0xF0),

@@ -1,0 +1,107 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "levytayshun"
+version = "0.1.0"
+description = "The C64 host of deity-informant's 6502 lifter over vagrant-moses: device model, machine description, oracle, checks, SMC scenarios and the C64 6502 to C translation"
+readme = "README.md"
+requires-python = ">=3.12"
+license = { file = "LICENSE" }
+authors = [{ name = "Josh Bailey" }]
+keywords = ["c64", "6510", "6502", "lifter", "decompiler", "sid", "retrocomputing"]
+classifiers = [
+    "License :: OSI Approved :: Apache Software License",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: System :: Emulators",
+]
+dependencies = [
+    "vagrant-moses[cpu]>=0.37.4",
+    "deity-informant>=0.81.0",
+    "awhbitahl>=0.7.0",
+    "jennings>=0.40.0",
+    "cloudchaymber>=0.13.0",
+    "numpy>=1.23",
+    "pylibresidfp>=0.6.1",
+    "pysidtracker>=0.69.0",
+    "tqdm>=4",
+    "zstandard",
+]
+
+[project.scripts]
+levytayshun-cgen = "levytayshun.cgen:main"
+
+[project.optional-dependencies]
+dev = [
+    # tools/mtrace.py's instruction text.
+    "dejennings>=0.1.2",
+    "jennings>=0.45.0",
+    # Exact, unlike the runtime dependency: a deity-informant release changes the
+    # trap tests' expectations, so each bump is its own reviewed change.
+    "deity-informant==0.82.0",
+    "pyelftools",
+    "pypsid>=0.1.0",
+    "pebble",
+    "build",
+    "black>=24",
+    "pylint>=3",
+    "pysayme>=0.10",
+    "pytest>=7",
+    "pytest-cov>=4",
+    "pytest-timeout>=2",
+    "pytest-xdist>=3",
+]
+
+[project.urls]
+Homepage = "https://github.com/anarkiwi/levytayshun"
+Source = "https://github.com/anarkiwi/levytayshun"
+Issues = "https://github.com/anarkiwi/levytayshun/issues"
+
+[tool.setuptools.packages.find]
+include = ["levytayshun*"]
+
+[tool.pytest.ini_options]
+minversion = "7.0"
+testpaths = ["tests"]
+addopts = "-ra -n auto -m 'not roms'"
+markers = ["roms: real C64 ROM download + checksum (needs network)"]
+
+[tool.coverage.run]
+branch = true
+source = ["levytayshun"]
+
+[tool.coverage.report]
+fail_under = 85
+show_missing = true
+
+[tool.black]
+line-length = 88
+target-version = ["py312"]
+
+[tool.pylint.main]
+disable = "all"
+enable = [
+    "redefined-builtin",
+    "unused-import",
+    "unused-argument",
+    "cell-var-from-loop",
+    "unused-variable",
+    "unbalanced-tuple-unpacking",
+    "stop-iteration-return",
+    "reimported",
+    "dangerous-default-value",
+    "pointless-statement",
+    "using-constant-test",
+    "raise-missing-from",
+]
+
+[tool.pysayme]
+roots = ["levytayshun", "tools"]
+behaviour = true
+
+[tool.pysayme.exclude]
+"tests/*" = "the test suite checks the package; its helpers are fixtures, not library code"

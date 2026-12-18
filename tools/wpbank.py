@@ -16,8 +16,8 @@ from deity_informant.smc.expect import lift_reason, machine_cell
 from deity_informant.smc.outcomes import parse_cell
 
 from vagrant_moses.c64 import psid_iomap
-from vagrant_moses.lift import host as c64
-from vagrant_moses.lift.machine import C64
+from levytayshun import host as c64
+from levytayshun.machine import C64
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from tunes import (

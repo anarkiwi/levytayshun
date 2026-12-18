@@ -1,13 +1,13 @@
-# C64 programs as C: `vagrant_moses.cgen`
+# C64 programs as C: `levytayshun.cgen`
 
 The C64 layer over [deity-informant](https://github.com/anarkiwi/deity-informant)'s static
 6502 → C translator (`deity_informant.cgen`, its `docs/cgen.md`): the C64 I/O model the lift
-needs, and a host so the `.c` builds as a C64 program with llvm-mos. Needs the `cgen` extra
-and `mlir-opt` and `opt` (LLVM 22) and `clang-format` on `PATH`.
+needs, and a host so the `.c` builds as a C64 program with llvm-mos. Needs
+`mlir-opt` and `opt` (LLVM 22) and `clang-format` on `PATH`.
 
 ```python
 from vagrant_moses.c64 import poweron_ram
-from vagrant_moses.cgen import translate_c64
+from levytayshun.cgen import translate_c64
 
 image = bytearray(poweron_ram())
 image[load : load + len(code)] = code
@@ -16,7 +16,7 @@ c, h, info = translate_c64(image, init, play, loaded=(load, load + len(code)),
 ```
 
 ```bash
-python -m vagrant_moses.cgen player.bin --load 0x1000 --init 0x1000 --play 0x1003 \
+levytayshun-cgen player.bin --load 0x1000 --init 0x1000 --play 0x1003 \
     -o tune.c --header tune.h
 ```
 
@@ -55,7 +55,7 @@ unused, and kept as `io_read` in order when it is used: a raster poll or a SID m
 ## `translate_c64(image, init, play, *, loaded, song_reg="a", header="cgen.h", prefix=None)`
 
 Calls `deity_informant.cgen.translate` with `memmap.VOLATILE` and `SENSITIVE`, the C64 device
-model `lift.devices.MODEL` as `devices` ([lift](lift.md)) and the entries
+model `levytayshun.devices.MODEL` as `devices` ([lift](lift.md)) and the entries
 `cgen_init` (`init`) and `cgen_play` (`play`), and returns its `(c_text, h_text, info)` with
 `HOST` appended to the `.c`. `loaded` is the program's `[lo, hi)`. `song_reg` names the
 register `init` takes the song in: `x` or `y` puts a `TAX`/`TAY; JMP init` stub in the four

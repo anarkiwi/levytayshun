@@ -18,8 +18,8 @@ from deity_informant.smc.asm import assemble
 from tqdm import tqdm
 
 from vagrant_moses.c64 import psid_iomap
-from vagrant_moses.lift.oracle import MachineOracle
-from vagrant_moses.lift.witnesses import witnesses
+from levytayshun.oracle import MachineOracle
+from levytayshun.witnesses import witnesses
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))

@@ -1,18 +1,18 @@
 # The C64 host of deity-informant's lifter
 
 deity-informant lifts generic 6502/6510 code; everything it needs to know about a C64 is
-here, in `vagrant_moses.lift` (`pip install "vagrant-moses[lift]"`). Nothing in the package
-imports it, so the machine model keeps no dependency on the lifter.
+here, in `levytayshun` (`pip install levytayshun`). Nothing in vagrant-moses imports it,
+so the machine model keeps no dependency on the lifter.
 
 | Module | Provides |
 | --- | --- |
-| `lift.devices` | `MODEL`, the VIC-II, SID, CIAs and colour RAM as a `deity_informant.devices.Model` |
-| `lift.machine` | `C64`, the machine description deity-informant's SMC scenario space is read off |
-| `lift.oracle` | `MachineOracle`, the cycle-exact machine labelling SMC cells |
-| `lift.host` | the machine as the lift's host: facts, records, call checks, PSID/RSID boot |
-| `lift.frames` | `FrameHost`, interrupt-driven tunes recorded and checked frame by frame |
-| `lift.witnesses` | the banking and interrupt witness programs |
-| `lift.scenarios` | the C64's SMC witness corpus and expectation table |
+| `levytayshun.devices` | `MODEL`, the VIC-II, SID, CIAs and colour RAM as a `deity_informant.devices.Model` |
+| `levytayshun.machine` | `C64`, the machine description deity-informant's SMC scenario space is read off |
+| `levytayshun.oracle` | `MachineOracle`, the cycle-exact machine labelling SMC cells |
+| `levytayshun.host` | the machine as the lift's host: facts, records, call checks, PSID/RSID boot |
+| `levytayshun.frames` | `FrameHost`, interrupt-driven tunes recorded and checked frame by frame |
+| `levytayshun.witnesses` | the banking and interrupt witness programs |
+| `levytayshun.scenarios` | the C64's SMC witness corpus and expectation table |
 
 ## Devices
 
@@ -21,7 +21,7 @@ device vocabulary: a latch reads back its last write through its mask and mirror
 write-only register and an undescribed address read any byte, a counter (`$D012`, the CIA
 timers) recurs at every value, a status register is sensitive to its acknowledge, and
 `$D41B` (voice 3's oscillator) follows its control register. `named(addr)` gives the
-`Named` register the [register tables](regnames.md) name at a canonical address.
+`Named` register the [register tables](https://github.com/anarkiwi/vagrant-moses/blob/main/docs/regnames.md) name at a canonical address.
 `cgen.translate_c64` passes `MODEL` as the lift's `devices`.
 
 ## Machine description
@@ -34,11 +34,11 @@ what a fetch at `addr` reads under port bits `bits` (`"ram"`, `"rom"` or `"io"`)
 
 ## Oracle
 
-`MachineOracle` runs calls on the native machine (`vagrant_moses._core.Machine`) from a
+`MachineOracle` runs calls on the native machine (`vagrant_moses.machine` with its native core) from a
 trapped sentinel (`SENTINEL`, `$CFF0`), follows interrupt entries and RTI as asynchronous
 contexts and reads fetches through the live bank map, so banking, interrupt and port cells
 are labelled with deity-informant's classifier. Two backends label a run: `python` (a
-decode hook and `Classifier`) and `native` (the [SMC recorder](native.md), whose events
+decode hook and `Classifier`) and `native` (the [SMC recorder](https://github.com/anarkiwi/vagrant-moses/blob/main/docs/native.md), whose events
 `native_cells` maps to the same cells). `core()` reports whether the native machine is
 present.
 

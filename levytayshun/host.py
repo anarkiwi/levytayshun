@@ -28,15 +28,15 @@ from deity_informant.smc.oracle import writer_of
 from awhbitahl.trace import Facts
 from pysidtracker.psid import psid_boot_image, psid_driver_tail
 
-from .. import machine as vm
-from .. import memmap as mm
-from ..bus import banking, port_read
-from ..c64 import poweron_ram, psid_iomap
-from ..roms import BASIC_RUN, load_roms, rom_less
-from ..smc import ENTRY_FIELDS, EVENT_FIELDS, FRAMES, SOURCES, STOPS
-from ..smc import TRACE as _TRACE
-from ..smc import trace_table
-from ..smc import Budget, Frames, Records, Tracer
+from vagrant_moses import machine as vm
+from vagrant_moses import memmap as mm
+from vagrant_moses.bus import banking, port_read
+from vagrant_moses.c64 import poweron_ram, psid_iomap
+from vagrant_moses.roms import BASIC_RUN, load_roms, rom_less
+from vagrant_moses.smc import ENTRY_FIELDS, EVENT_FIELDS, FRAMES, SOURCES, STOPS
+from vagrant_moses.smc import TRACE as _TRACE
+from vagrant_moses.smc import trace_table
+from vagrant_moses.smc import Budget, Frames, Records, Tracer
 from .machine import view
 from .oracle import (
     READ,
@@ -45,7 +45,7 @@ from .oracle import (
     SMC_NATIVE,
     MachineOracle,
     Queue,
-    _Mem,
+    Mem,
     weak,
 )
 
@@ -180,7 +180,7 @@ class Boot(NamedTuple):
     returns: int
 
     def run_kw(self):
-        """The :meth:`~~vagrant_moses.lift.oracle.MachineOracle.run` arguments of this start."""
+        """The :meth:`~~levytayshun.oracle.MachineOracle.run` arguments of this start."""
         return {"init": [self.init], "ports": {"init": self.port}, "io": self.io,
                 "start": self.start, "returns": self.returns}  # fmt: skip
 
@@ -543,7 +543,7 @@ class _Host(MachineOracle):
         """Record the stores and page-1 data accesses of the call instruction just executed,
         addressed over the RAM it started from. Values come from RAM after it; I/O stores
         outside the logged window from the register a plain store wrote."""
-        mem = _Mem(pc, fetched, self.shadow)
+        mem = Mem(pc, fetched, self.shadow)
         mn = OPCODES[fetched[0]][0]
         w = writer_of(fetched[0])
         store = w is not None and w[0] == "cpu" and not w[2]
