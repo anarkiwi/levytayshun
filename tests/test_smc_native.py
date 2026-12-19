@@ -88,9 +88,9 @@ def test_the_backend_is_picked_by_availability_hook_and_devices():
     class Hooked(MachineOracle):
         decodes = 0
 
-        def _decode(self, mc):
+        def decode(self, mc):
             self.decodes += 1
-            super()._decode(mc)
+            super().decode(mc)
 
     class Dma:
         def attach(self, host):

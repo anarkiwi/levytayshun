@@ -562,11 +562,11 @@ class _Host(MachineOracle):
             elif not lo <= addr < hi and mn in _STORED:
                 self.writes[addr].add(_STORED[mn](a, x, y))
 
-    def _decode(self, mc):
+    def decode(self, mc):
         if self.last is not None:
             self._effects(*self.last)
             self.last = None
-        super()._decode(mc)
+        super().decode(mc)
         r = mc.mpu
         if self.cur == "call" and r.pc != self.sentinel and not self.timeout:
             self.trace.append((r.pc, r.sp - self.sp0, mc.bits))
@@ -628,7 +628,7 @@ class _Host(MachineOracle):
             self.entry_port[mc.mpu.pc].add((mc.port_dir, mc.port_data))
         return ok
 
-    def _window(self):
+    def after_window(self):
         self.chip.flush()
         if self.calls is not None:
             self.stream.add(self.calls.take())

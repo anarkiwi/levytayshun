@@ -42,6 +42,20 @@ decode hook and `Classifier`) and `native` (the [SMC recorder](https://github.co
 `native_cells` maps to the same cells). `core()` reports whether the native machine is
 present.
 
+A subclass extends a run through these hooks:
+
+| Hook | Called | Contract |
+| --- | --- | --- |
+| `read(bits, addr)` | python backend: by `decode`, for vectors, fetches, operands, pointer and stack reads | returns `(byte, view)` the CPU reads under port bits `bits`, without side effects; overriding it selects the python backend unless `backend` is given |
+| `decode(mc)` | python backend: before each instruction and at each call start | returns nothing; overriding it selects the python backend unless `backend` is given |
+| `after_window()` | both backends: after each `WINDOW` cycles of a run | returns nothing |
+| `frames_phase(index_frames)` | once, when a run with `frames` turns interrupt-driven | returns nothing |
+| `native_run()` | native backend: once after the run's last window | returns the run's `Run` |
+
+The private names `_read`, `_decode`, `_window` and `_native_run` still work for one
+release: a subclass overriding one gets a `DeprecationWarning` and its override bound to
+the public name.
+
 ## Host
 
 | Function | Does |

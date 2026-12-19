@@ -8,6 +8,7 @@ per instruction from a decode hook into deity-informant's ``Classifier`` of :dat
 from __future__ import annotations
 
 
+import warnings
 import weakref
 from collections import deque
 from itertools import groupby, repeat
@@ -37,7 +38,7 @@ __all__ = [
 ]
 
 SENTINEL = 0xCFF0
-#: Cycles a run makes between its :meth:`MachineOracle._window` calls.
+#: Cycles a run makes between its :meth:`MachineOracle.after_window` calls.
 WINDOW = 1 << 22
 #: A host I/O access in :meth:`MachineOracle.run`: a read; a write of the value last read.
 READ, READ_BACK = None, -1
@@ -215,6 +216,26 @@ class MachineOracle:
     #: Whether a native run of calls hands them to vagrant-moses' call queue where it exists.
     native_queue = True
 
+    #: The private names of the extension hooks, kept for one release: a subclass overriding
+    #: one has its override bound to the public name, and ``super()._name()`` resolves.
+    _DEPRECATED_HOOKS = {
+        "_read": "read",
+        "_decode": "decode",
+        "_native_run": "native_run",
+        "_window": "after_window",
+    }
+
+    def __init_subclass__(cls, **kwargs):
+        super().__init_subclass__(**kwargs)
+        for old, new in MachineOracle._DEPRECATED_HOOKS.items():
+            if old in cls.__dict__ and new not in cls.__dict__:
+                warnings.warn(
+                    f"{cls.__qualname__}.{old} is deprecated: override {new}",
+                    DeprecationWarning,
+                    stacklevel=2,
+                )
+                setattr(cls, new, cls.__dict__[old])
+
     def __init__(
         self,
         image,
@@ -229,7 +250,10 @@ class MachineOracle:
             raise ImportError("vagrant-moses native machine is not available")
         dma = any(hasattr(d, "attach") for d in (devices or {}).values())
         if backend is None:
-            plain = type(self)._decode is MachineOracle._decode
+            plain = all(
+                getattr(type(self), h) is getattr(MachineOracle, h)
+                for h in ("read", "decode")
+            )
             backend = "native" if SMC_NATIVE and plain and not dma else "python"
         if backend not in ("native", "python") or (
             backend == "native" and not SMC_NATIVE
@@ -269,7 +293,11 @@ class MachineOracle:
         """A device's DMA is writing C64 RAM ``[lo, hi)``: attribute those changes to it."""
         self.dma.append((lo, hi))
 
-    def _read(self, bits, addr):
+    def read(self, bits, addr):
+        """``(byte, view)`` the CPU reads at ``addr`` under port bits ``bits`` without side
+        effects; :meth:`decode` calls it (Python backend) for vectors, fetches, operands and
+        pointer and stack reads. Overriding it selects the Python backend unless ``backend``
+        is given."""
         v = view(bits, addr)
         if addr < 2:
             m = self.m
@@ -319,7 +347,10 @@ class MachineOracle:
         if self.decodes & 0xFFF == 0:
             self._sweep()
 
-    def _decode(self, mc):
+    def decode(self, mc):
+        """The Python backend's per-instruction hook: called with the machine ``mc`` before each
+        instruction (and at each call start); returns nothing. Overriding it selects the
+        Python backend unless ``backend`` is given."""
         r = mc.mpu
         pc, x, y, sp, bits = r.pc, r.x, r.y, r.sp, mc.bits
         events = [name for _, name in mc.events]
@@ -350,15 +381,15 @@ class MachineOracle:
             stack.append((ctx, fsp))
             va = _VEC[kind]
             for a in (va, va + 1):
-                v, fv = self._read(bits, a)
+                v, fv = self.read(bits, a)
                 cls.fetch(a, v, "hw_vector", pc, fv)
         cls.ctx = stack[-1][0] if stack else "main"
-        fetched = [self._read(bits, (pc + k) & 0xFFFF)[0] for k in range(3)]
+        fetched = [self.read(bits, (pc + k) & 0xFFFF)[0] for k in range(3)]
         mem = Mem(pc, fetched, self.ram)
         from_rom = view(bits, pc) == "rom"
         for addr, role in insn_reads(mem, pc, x, sp):
             v, fv = (fetched[(addr - pc) & 0xFFFF], view(bits, addr)) if role in (
-                "opcode", "operand") else self._read(bits, addr)  # fmt: skip
+                "opcode", "operand") else self.read(bits, addr)  # fmt: skip
             cls.fetch(addr, v, role, pc, fv, from_rom)
         cls.bank(bits, pc)
         self.prev = (pc, fetched, x, y, sp, bits, r.a)
@@ -396,7 +427,7 @@ class MachineOracle:
             self.cls.write(addr, "ctl", "", False, pc)
         r.sp, r.a, r.pc = (sp - 2) & 0xFF, a, pc
         self.call_start = mc.cycle
-        self._decode(mc)
+        self.decode(mc)
         return True
 
     def _native_call(self, mc, phase, pc, a, port):
@@ -454,7 +485,7 @@ class MachineOracle:
         t = m.reset(self.sentinel)
         self._host_io(t, io)
         if not self.native:
-            m.set_decode_hook(weak(self._decode))  # pylint: disable=no-member
+            m.set_decode_hook(weak(self.decode))  # pylint: disable=no-member
         m.set_trap(weak(self._trap), {self.sentinel})  # pylint: disable=no-member
         t = self.call_start = m.reset(self.sentinel, t + start)
         self.shadow[:] = self.ram
@@ -481,7 +512,7 @@ class MachineOracle:
             m.stop = False
             self._run(m.cycle + frame_cycles)
         if self.native:
-            return self._native_run()
+            return self.native_run()
         m.set_decode_hook(None)  # pylint: disable=no-member
         if self.prev is not None:
             self._attribute([], m.mpu.sp)
@@ -491,16 +522,17 @@ class MachineOracle:
 
     def _run(self, limit):
         """Run the machine to cycle ``limit`` or until it stops, :data:`WINDOW` cycles at a
-        time, :meth:`_window` after each."""
+        time, :meth:`after_window` after each."""
         m = self.m
         while True:
             m.run(min(limit, m.cycle + WINDOW))
-            self._window()
+            self.after_window()
             if m.stop or m.jammed or m.cycle >= limit:
                 return
 
-    def _window(self):
-        """Between two windows of a run: what the run holds may be handed on here."""
+    def after_window(self):
+        """Called with no arguments after each :data:`WINDOW` cycles of a run, both backends;
+        returns nothing: what the run holds so far may be handed on here."""
 
     def _host_io(self, t0, io):
         """Make ``io`` (:meth:`run`): each access from a trap at the CPU's first fetch after a
@@ -535,7 +567,9 @@ class MachineOracle:
                            self.call_cycles, [t for _, t in runs])  # fmt: skip
 
     def frames_phase(self, index_frames):
-        """Calls start (if init did not) and the per-call budget ends: interrupts drive play."""
+        """Called once, with :meth:`run`'s ``index_frames``, when a run with ``frames`` turns
+        interrupt-driven: calls start (if init did not) and the per-call budget ends; returns
+        nothing."""
         self.call_cycles = 0
         if self.native:
             if self.rec.call < 0:
@@ -550,7 +584,9 @@ class MachineOracle:
         if index_frames:
             self.t0 = -1
 
-    def _native_run(self):
+    def native_run(self):
+        """The native backend's :class:`~deity_informant.smc.oracle.Run` of :meth:`run`, called
+        once after the run's last window to drain the recorder into cells."""
         m, rec = self.m, self.rec
         m.clear_events()  # pylint: disable=no-member
         rec.finish()
@@ -559,3 +595,9 @@ class MachineOracle:
         count, sample = rec.unclassified()
         done = not m.jammed and (self.irq_driven or not (self.queue or self.timeout))
         return Run(cells, bad + sample, done, first, count + len(bad))
+
+    # The private hook names, for one release (``_DEPRECATED_HOOKS``).
+    _read = read
+    _decode = decode
+    _native_run = native_run
+    _window = after_window

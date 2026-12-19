@@ -38,8 +38,8 @@ def stepper(call):
             self.ncall += bool(self.queue) and self.queue[0][0] == "call"
             return super()._trap(mc)
 
-        def _decode(self, mc):
-            super()._decode(mc)
+        def decode(self, mc):
+            super().decode(mc)
             r = mc.mpu
             if self.cur == "call" and self.ncall == call and r.pc != self.sentinel:
                 self.steps.append((r.pc, r.a, r.x, r.y, r.sp, r.p, mc.cycle, mc.bits))
