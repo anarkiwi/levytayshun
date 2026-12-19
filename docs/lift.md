@@ -52,10 +52,6 @@ A subclass extends a run through these hooks:
 | `frames_phase(index_frames)` | once, when a run with `frames` turns interrupt-driven | returns nothing |
 | `native_run()` | native backend: once after the run's last window | returns the run's `Run` |
 
-The private names `_read`, `_decode`, `_window` and `_native_run` still work for one
-release: a subclass overriding one gets a `DeprecationWarning` and its override bound to
-the public name.
-
 ## Host
 
 | Function | Does |

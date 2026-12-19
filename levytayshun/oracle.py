@@ -8,7 +8,6 @@ per instruction from a decode hook into deity-informant's ``Classifier`` of :dat
 from __future__ import annotations
 
 
-import warnings
 import weakref
 from collections import deque
 from itertools import groupby, repeat
@@ -215,26 +214,6 @@ class MachineOracle:
 
     #: Whether a native run of calls hands them to vagrant-moses' call queue where it exists.
     native_queue = True
-
-    #: The private names of the extension hooks, kept for one release: a subclass overriding
-    #: one has its override bound to the public name, and ``super()._name()`` resolves.
-    _DEPRECATED_HOOKS = {
-        "_read": "read",
-        "_decode": "decode",
-        "_native_run": "native_run",
-        "_window": "after_window",
-    }
-
-    def __init_subclass__(cls, **kwargs):
-        super().__init_subclass__(**kwargs)
-        for old, new in MachineOracle._DEPRECATED_HOOKS.items():
-            if old in cls.__dict__ and new not in cls.__dict__:
-                warnings.warn(
-                    f"{cls.__qualname__}.{old} is deprecated: override {new}",
-                    DeprecationWarning,
-                    stacklevel=2,
-                )
-                setattr(cls, new, cls.__dict__[old])
 
     def __init__(
         self,
@@ -595,9 +574,3 @@ class MachineOracle:
         count, sample = rec.unclassified()
         done = not m.jammed and (self.irq_driven or not (self.queue or self.timeout))
         return Run(cells, bad + sample, done, first, count + len(bad))
-
-    # The private hook names, for one release (``_DEPRECATED_HOOKS``).
-    _read = read
-    _decode = decode
-    _native_run = native_run
-    _window = after_window

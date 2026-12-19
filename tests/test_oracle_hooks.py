@@ -1,5 +1,5 @@
 """MachineOracle's extension hooks: a subclass's override of each public hook is the one a
-run calls, and an override under a private name still is, with a DeprecationWarning."""
+run calls."""
 
 import pytest
 
@@ -82,22 +82,3 @@ def test_native_backend_returns_the_overridden_native_run():
     assert o.native
     assert o.run([(0x1000, 0)]) is marker
     assert Native.windows >= 1
-
-
-def test_a_private_name_override_is_bound_to_the_public_hook_with_a_warning():
-    with pytest.warns(
-        DeprecationWarning, match="_decode is deprecated: override decode"
-    ):
-
-        class Old(MachineOracle):  # pylint: disable=unused-variable
-            calls = 0
-
-            def _decode(self, mc):
-                type(self).calls += 1
-                super()._decode(mc)
-
-    assert Old.decode is Old.__dict__["_decode"]
-    o = Old(image())
-    assert not o.native
-    o.run([(0x1000, 0)])
-    assert Old.calls > 0

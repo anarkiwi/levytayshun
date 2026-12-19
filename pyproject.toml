@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "levytayshun"
-version = "0.2.0"
+version = "0.3.0"
 description = "The C64 host of deity-informant's 6502 lifter over vagrant-moses: device model, machine description, oracle, checks, SMC scenarios and the C64 6502 to C translation"
 readme = "README.md"
 requires-python = ">=3.12"
