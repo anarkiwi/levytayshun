@@ -42,7 +42,7 @@ dev = [
     "jennings>=0.45.0",
     # Exact, unlike the runtime dependency: a deity-informant release changes the
     # trap tests' expectations, so each bump is its own reviewed change.
-    "deity-informant==0.84.0",
+    "deity-informant==0.85.0",
     "pyelftools",
     "pypsid>=0.1.0",
     "pebble",
