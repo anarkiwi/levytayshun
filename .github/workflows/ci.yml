@@ -7,7 +7,11 @@ on:
   workflow_dispatch:
   # Weekly, without the layer cache: the newest releases the unpinned dependencies allow.
   schedule:
-    - cron: "0 6 * * 1"
+    - cron: "1 6 * * 1"
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   test:
