@@ -3,4 +3,4 @@ machine oracle and records, interrupt frames, SMC scenario description and the C
 of the 6502 to C translation (``docs/lift.md``, ``docs/cgen.md``).
 """
 
-__version__ = "0.1.1"
+__version__ = "0.2.0"

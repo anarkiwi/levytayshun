@@ -59,7 +59,7 @@ class FrameHost(
         self.result = MachineOracle.run(
             self, [], frames=frames, call_cycles=max_cycles, **boot.run_kw()
         )
-        super()._window()
+        super().after_window()
         self.fr.close()
         self._take()
         self.image, self.dirty, self.stop = (
@@ -77,8 +77,8 @@ class FrameHost(
         self.m.clear_events()  # pylint: disable=no-member
         self.fr = c64.Frames(self.rec, self.sentinel, self.budget)
 
-    def _window(self):
-        super()._window()
+    def after_window(self):
+        super().after_window()
         if self.fr is not None:
             self._take()
             self.m.clear_events()  # pylint: disable=no-member
