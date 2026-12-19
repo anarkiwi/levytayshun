@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "levytayshun"
-version = "0.3.1"
+version = "0.3.2"
 description = "The C64 host of deity-informant's 6502 lifter over vagrant-moses: device model, machine description, oracle, checks, SMC scenarios and the C64 6502 to C translation"
 readme = "README.md"
 requires-python = ">=3.12"
@@ -21,7 +21,7 @@ classifiers = [
 ]
 dependencies = [
     "vagrant-moses[cpu]>=0.38.0",
-    "deity-informant>=0.81.0",
+    "deity-informant>=0.84.0",
     "awhbitahl>=0.8.0",
     "jennings>=0.40.0",
     "cloudchaymber>=0.13.0",
@@ -42,7 +42,7 @@ dev = [
     "jennings>=0.45.0",
     # Exact, unlike the runtime dependency: a deity-informant release changes the
     # trap tests' expectations, so each bump is its own reviewed change.
-    "deity-informant==0.83.0",
+    "deity-informant==0.84.0",
     "pyelftools",
     "pypsid>=0.1.0",
     "pebble",
