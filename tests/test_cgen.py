@@ -8,11 +8,11 @@ from pathlib import Path
 
 import pytest
 
+from jennings.assembler import Assembler
+from jennings.devices.mpu6502 import MPU
 from levytayshun import cgen
 from vagrant_moses import memmap as mm
 from vagrant_moses.c64 import poweron_ram
-
-from asm import assemble
 
 try:
     from deity_informant.cgen import mlir
@@ -27,6 +27,7 @@ needs_cgen = pytest.mark.skipif(
     or not shutil.which("gcc"),
     reason="needs mlir-opt (or its Docker image), clang-format and gcc",
 )
+_ASSEMBLE = Assembler(MPU()).assemble_program
 OUT = Path(__file__).resolve().parents[1] / "out" / "test_cgen"
 MOS = "ghcr.io/anarkiwi/docker-mos-llvm-sdk:v23.4.0"
 SID = range(mm.SID_BASE, mm.SID_BASE + 0x20)
@@ -138,7 +139,7 @@ def player(notes=NOTES[0]):
 
 def program(src, org=0x1000):
     """``(image, labels, loaded)``: ``src`` assembled at ``org`` over the power-on RAM."""
-    code, labels = assemble(src, org)
+    code, labels = _ASSEMBLE(src, org)
     image = bytearray(poweron_ram())
     image[org : org + len(code)] = code
     return image, labels, (org, org + len(code))
@@ -361,7 +362,7 @@ def test_driver_api(tmp_path):
 @needs_cgen
 def test_cli(tmp_path, capsys):
     """The CLI translates a raw image to a ``.c`` and ``.h``."""
-    code, labels = assemble(player(), 0x1000)
+    code, labels = _ASSEMBLE(player(), 0x1000)
     (tmp_path / "p.bin").write_bytes(code)
     argv = [str(tmp_path / "p.bin"), "--load", "0x1000", "--init", str(labels["init"])]
     argv += ["--play", str(labels["play"]), "-o", str(tmp_path / "p.c")]
