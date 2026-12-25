@@ -13,6 +13,8 @@ pytest.importorskip("deity_informant")
 from awhbitahl import trace  # noqa: E402
 from deity_informant import NATIVE, wholeprog  # noqa: E402
 from deity_informant.smc import oracle  # noqa: E402
+from jennings.assembler import Assembler  # noqa: E402
+from jennings.devices.mpu6502 import MPU  # noqa: E402
 
 from vagrant_moses import machine as vm  # noqa: E402
 from vagrant_moses import memmap as mm  # noqa: E402
@@ -23,7 +25,16 @@ from levytayshun import oracle as machine  # noqa: E402
 from levytayshun.oracle import CALLS, MachineOracle, Queue, core  # noqa: E402
 from vagrant_moses.roms import ROMS, rom_less  # noqa: E402
 
-from asm import basic  # noqa: E402 pylint: disable=wrong-import-order
+
+def basic(*lines, base=0x0801):
+    """Tokenised BASIC lines ``(number, tokens)`` linked from ``base``."""
+    out, addr = bytearray(), base
+    for number, tokens in lines:
+        addr += 4 + len(tokens) + 1
+        out += addr.to_bytes(2, "little") + number.to_bytes(2, "little")
+        out += tokens + b"\x00"
+    return bytes(out) + b"\x00\x00"
+
 
 # 10 POKE 4096,PEEK(780)+1: POKE 54296,15 / 20 GOTO 20: tokens POKE $97, PEEK $C2, + $AA, GOTO $89
 SONG_POKE = basic((10, b"\x974096,\xc2(780)\xaa1:\x9754296,15"), (20, b"\x8920"))
@@ -382,34 +393,6 @@ PROBE = (
 HANDLER = "ad04dc8d06d4a9ff8d19d0ad0ddc68a868aa6840"  # report, ack VIC and CIA, RTI
 
 
-def _assemble(src, base):
-    """``(code, labels)`` of ``src`` (``;``-separated, ``label:`` prefixes, ``.byte``/``.word``)
-    at ``base``, in two passes."""
-    from jennings.assembler import Assembler  # pylint: disable=import-outside-toplevel
-    from jennings.devices.mpu6502 import MPU  # pylint: disable=import-outside-toplevel
-    from jennings.utils.addressing import AddressParser  # pylint: disable=C0415
-
-    stmts = [x.strip() for x in src.replace("\n", ";").split(";") if x.strip()]
-    names = [x.split(":")[0] for x in stmts if ":" in x]
-    parser, labels = AddressParser(), {}
-    asm = Assembler(MPU(), parser)
-    for final in (False, True):
-        pc, out = base, bytearray()
-        for st in stmts:
-            label, _, op = st.rpartition(":")
-            if label:
-                labels[label] = pc
-            parser.labels = labels if final else dict.fromkeys(names, pc)
-            directive, _, arg = op.strip().partition(" ")
-            if directive in (".byte", ".word"):
-                code = parser.number(arg).to_bytes(1 + (directive == ".word"), "little")
-            else:
-                code = bytes(asm.assemble(op.strip(), pc))
-            out += code
-            pc += len(code)
-    return bytes(out), labels
-
-
 class _SidLog:
     def __init__(self):
         self.writes = []
@@ -445,7 +428,7 @@ def test_boot_matches_the_driver_cycle_for_cycle(request, kind, ntsc, cia):
     src = DRIVER.format(
         song=1, speed=cia, iomap=iomap, video=int(not ntsc), flags=4 * (kind == "PSID")
     )
-    drv, labels = _assemble(src, 0x0400)
+    drv, labels = Assembler(MPU()).assemble_program(src, 0x0400)
     ref = bytearray(boot.image)
     ref[0x0400 : 0x0400 + len(drv)] = drv
     want = _sid_log(ref, ntsc, boot.roms, init=[(labels["cold"], 0)])
